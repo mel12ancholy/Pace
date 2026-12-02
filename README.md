@@ -40,7 +40,7 @@ bash tools/build.sh             # 构建并输出 dist/MarathonPace-v<version>.a
 
 `signing/marathon-release.jks` 和 `signing/keystore.properties` 随仓库一起提交，保证在任何机器上构建出的 APK 使用同一证书，可以直接覆盖升级。
 
-- 证书 SHA-256：`1C:3B:B5:79:1C:FE:23:72:9F:F2:51:E7:97:AE:04:3C:ED:33:CB:E6:64:DF:E4:57:3B:3A:59:74:42:C5:D8:25`
+- 证书 SHA-256：`1C:3B:B5:79:1C:FE:23:72:9B:F2:51:E7:97:AE:04:3C:ED:33:CB:E6:64:DF:E4:57:3B:3A:59:74:42:C5:D8:25`
 - 升级时 `versionCode` 必须递增，`applicationId` 与签名证书必须保持不变。
 - 警告：keystore 与密码公开仅适用于个人侧载使用。若计划上架应用商店，请改用私有 keystore 并妥善保管密码。
 
