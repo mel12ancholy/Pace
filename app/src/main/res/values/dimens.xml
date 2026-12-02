@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_pad">16dp</dimen>
+    <dimen name="card_pad">16dp</dimen>
+    <dimen name="card_radius">14dp</dimen>
+    <dimen name="card_gap">12dp</dimen>
+    <dimen name="button_height">48dp</dimen>
+    <dimen name="input_height">46dp</dimen>
+</resources>

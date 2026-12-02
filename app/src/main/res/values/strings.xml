@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">马拉松配速助手</string>
+    <string name="header_subtitle">完全离线 · 无广告 · 数据仅存本机</string>
+    <string name="tab_plan">配速方案</string>
+    <string name="tab_calc">计算</string>
+    <string name="tab_history">历史</string>
+
+    <string name="plan_distance_title">比赛距离</string>
+    <string name="plan_custom_distance_hint">自定义距离（1–42.195 km）</string>
+    <string name="plan_target_title">计划完赛时间</string>
+    <string name="plan_target_hint">3:30 或 3:30:00</string>
+    <string name="plan_generate">生成线性配速图</string>
+    <string name="plan_chart_title">配速图</string>
+    <string name="plan_chart_hint">点击柱子微调该公里配速</string>
+    <string name="plan_chart_empty">生成配速图后显示</string>
+    <string name="plan_summary_title">成绩汇总</string>
+    <string name="plan_final_label">预计完赛</string>
+    <string name="plan_run_label">跑步时间</string>
+    <string name="plan_supply_label">补给耗时</string>
+    <string name="plan_avg_label">平均配速</string>
+    <string name="plan_delta_label">较计划</string>
+    <string name="plan_adjust">微调配速</string>
+    <string name="plan_supply_title">补给点</string>
+    <string name="plan_add">添加</string>
+    <string name="plan_edit">编辑</string>
+    <string name="plan_delete">删除</string>
+    <string name="plan_supply_empty">未设置补给点，补给耗时不会计入成绩</string>
+    <string name="plan_footer_hint">最终成绩 = 微调后各公里用时之和 + 补给消耗时间。不调整时可直接参考计划时间。</string>
+    <string name="plan_calculate">计算最终成绩</string>
+    <string name="plan_not_generated">尚未生成</string>
+    <string name="plan_need_generate">请先输入距离和计划时间并生成配速图</string>
+    <string name="plan_invalid_distance">距离需在 1–42.195 km 之间</string>
+    <string name="plan_invalid_time">时间格式应为 3:30 或 3:30:00</string>
+    <string name="plan_regenerate_title">重新生成配速图？</string>
+    <string name="plan_regenerate_message">将清除当前所有每公里配速调整。范围内的补给点会保留。</string>
+    <string name="plan_regenerate_positive">重新生成</string>
+    <string name="plan_cancel">取消</string>
+    <string name="plan_generated">已生成线性配速图</string>
+    <string name="plan_supplies_removed">有 %1$d 个补给点超出新距离，已移除</string>
+    <string name="plan_modified_segments">已调整 %1$d 段</string>
+    <string name="plan_uniform">统一设置</string>
+    <string name="plan_reset_linear">全部恢复线性</string>
+    <string name="plan_reset_confirm">将所有分段恢复为线性基准配速？</string>
+    <string name="plan_uniform_title">统一设置配速</string>
+    <string name="plan_apply">应用</string>
+    <string name="plan_pace_title">调整配速</string>
+    <string name="plan_pace_subtitle">第 %1$d 段 · %2$s km · 基准 %3$s/km</string>
+    <string name="plan_pace_hint">分:秒，如 4:35</string>
+    <string name="plan_restore_linear">恢复线性</string>
+    <string name="plan_quick_minus_10">-10s</string>
+    <string name="plan_quick_minus_5">-5s</string>
+    <string name="plan_quick_minus_1">-1s</string>
+    <string name="plan_quick_plus_1">+1s</string>
+    <string name="plan_quick_plus_5">+5s</string>
+    <string name="plan_quick_plus_10">+10s</string>
+    <string name="plan_confirm">确定</string>
+    <string name="plan_close">完成</string>
+    <string name="plan_supply_add_title">添加补给点</string>
+    <string name="plan_supply_edit_title">编辑补给点</string>
+    <string name="plan_supply_position">位置（km）</string>
+    <string name="plan_supply_type">补给类型</string>
+    <string name="plan_supply_seconds">消耗时间（秒）</string>
+    <string name="plan_supply_note">备注（可选）</string>
+    <string name="plan_supply_save">保存</string>
+    <string name="plan_supply_delete_confirm">删除这个补给点？</string>
+    <string name="plan_supply_invalid_position">位置需在 0–%1$s km 之间</string>
+    <string name="plan_supply_invalid_seconds">耗时需为 0–3600 秒</string>
+    <string name="plan_supply_invalid_type">请选择补给类型</string>
+    <string name="plan_supply_row_title">%1$s km · %2$s</string>
+    <string name="plan_supply_row_detail">耗时 %1$d 秒</string>
+    <string name="plan_supply_row_note_suffix"> · %1$s</string>
+    <string name="plan_saved_history">已保存到历史</string>
+    <string name="plan_segment_full">第 %1$d 公里</string>
+    <string name="plan_segment_partial">最后 %1$s km</string>
+    <string name="plan_segment_modified_plus">+%1$ds</string>
+    <string name="plan_segment_modified_minus">-%1$ds</string>
+    <string name="plan_segment_baseline">基准</string>
+    <string name="plan_distance_full">全马</string>
+    <string name="plan_distance_half">半马</string>
+    <string name="plan_distance_km">%1$s km</string>
+    <string name="plan_baseline_line">基准 %1$s/km</string>
+    <string name="plan_baseline_detail">基准 %1$s/km · 计划 %2$s</string>
+    <string name="plan_avg_value">%1$s/km</string>
+    <string name="plan_invalid_pace">配速格式应为 分:秒，如 4:35</string>
+    <string name="plan_uniform_subtitle">当前线性基准 %1$s/km</string>
+    <string name="plan_segments_title">每公里配速</string>
+    <string name="plan_segments_subtitle">基准 %1$s/km · 已调整 %2$d 段</string>
+    <string name="history_plan_supply_detail">%1$d 秒%2$s</string>
+
+    <string name="calc_a_title">按配速算完赛时间</string>
+    <string name="calc_a_desc">输入平均配速和距离，结果按秒向上取整。</string>
+    <string name="calc_b_title">按配速算距离</string>
+    <string name="calc_b_desc">输入平均配速和时间，计算可跑距离。</string>
+    <string name="calc_pace">平均配速</string>
+    <string name="calc_pace_hint">3:40</string>
+    <string name="calc_distance">距离（km）</string>
+    <string name="calc_distance_hint">42.195</string>
+    <string name="calc_time">时间</string>
+    <string name="calc_time_hint">3:30:00</string>
+    <string name="calc_button">计算</string>
+    <string name="calc_result_time">预计完赛 %1$s</string>
+    <string name="calc_result_distance">可跑距离 %1$s km</string>
+    <string name="calc_result_time_note">按配速 %1$s/km × %2$s km 计算，向上取整</string>
+    <string name="calc_result_distance_note">按配速 %1$s/km 跑 %2$s 计算</string>
+    <string name="calc_invalid_pace">配速格式应为 分:秒，如 3:40</string>
+    <string name="calc_invalid_distance">请输入大于 0 的距离</string>
+    <string name="calc_invalid_time">时间格式应为 3:30 或 3:30:00</string>
+    <string name="calc_saved">已保存到历史</string>
+    <string name="calc_footer">单位固定为公里和分:秒；时间支持 H:MM 或 H:MM:SS。</string>
+
+    <string name="history_title">历史记录</string>
+    <string name="history_empty">还没有计算记录\n生成方案或使用计算器后会自动保存在这里</string>
+    <string name="history_clear">清空缓存（删除全部历史）</string>
+    <string name="history_clear_title">清空缓存？</string>
+    <string name="history_clear_message">将删除全部历史记录和当前方案，应用恢复到刚安装状态。此操作不可撤销。</string>
+    <string name="history_clear_positive">清空</string>
+    <string name="history_clear_done">已清空缓存</string>
+    <string name="history_delete">删除</string>
+    <string name="history_delete_title">删除这条记录？</string>
+    <string name="history_delete_message">删除后不可恢复。</string>
+    <string name="history_delete_done">已删除</string>
+    <string name="history_detail_title">记录详情</string>
+    <string name="history_tag_plan">方案</string>
+    <string name="history_tag_time">时间</string>
+    <string name="history_tag_distance">距离</string>
+    <string name="history_plan_summary">%1$s · 预计 %2$s</string>
+    <string name="history_calc_time_summary">%1$s/km × %2$s km → %3$s</string>
+    <string name="history_calc_distance_summary">%1$s/km × %2$s → %3$s km</string>
+    <string name="history_about_fmt">马拉松配速助手 v%1$s · 完全离线 · 无广告</string>
+    <string name="history_about_title">关于</string>
+    <string name="history_about_message">马拉松配速助手 v%1$s\n\n完全离线运行，不申请网络权限，不包含广告或统计 SDK。\n所有数据仅保存在本机，卸载应用后会一并删除。\n\n升级新版本时请直接覆盖安装，不要卸载，以保留历史与当前方案。</string>
+    <string name="history_count">共 %1$d 条</string>
+    <string name="history_unknown">记录</string>
+    <string name="history_plan_distance">距离</string>
+    <string name="history_plan_target">计划完赛</string>
+    <string name="history_plan_final">最终成绩</string>
+    <string name="history_plan_run">跑步时间</string>
+    <string name="history_plan_supply">补给耗时</string>
+    <string name="history_plan_avg">平均配速</string>
+    <string name="history_plan_baseline">基准配速</string>
+    <string name="history_plan_modified">调整分段</string>
+    <string name="history_plan_supplies">补给点</string>
+    <string name="history_plan_no_modified">无（未调整）</string>
+    <string name="history_plan_no_supply">无</string>
+    <string name="history_calc_pace">平均配速</string>
+    <string name="history_calc_distance">距离</string>
+    <string name="history_calc_time">时间</string>
+    <string name="history_calc_finish">预计完赛</string>
+    <string name="history_calc_result">可跑距离</string>
+    <string name="history_calc_note_ceil">结果按秒向上取整</string>
+    <string name="history_detail_close">关闭</string>
+    <string name="history_detail_delete">删除记录</string>
+
+    <string name="result_title">最终成绩</string>
+    <string name="result_delta">较计划 %1$s</string>
+    <string name="result_run">跑步时间</string>
+    <string name="result_supply">补给耗时</string>
+    <string name="result_avg">平均配速</string>
+    <string name="result_distance">距离</string>
+    <string name="result_baseline">基准配速</string>
+    <string name="result_modified">调整分段</string>
+    <string name="result_saved">已自动保存到历史</string>
+    <string name="result_done">完成</string>
+
+    <string name="about_close">关闭</string>
+    <string name="cd_add_supply">添加补给点</string>
+    <string name="cd_edit">编辑</string>
+    <string name="cd_delete">删除</string>
+
+    <string-array name="distance_presets">
+        <item>1 km</item>
+        <item>3 km</item>
+        <item>5 km</item>
+        <item>10 km</item>
+        <item>15 km</item>
+        <item>半程马拉松 21.0975 km</item>
+        <item>30 km</item>
+        <item>全程马拉松 42.195 km</item>
+        <item>自定义</item>
+    </string-array>
+
+    <string-array name="supply_types">
+        <item>水</item>
+        <item>运动饮料</item>
+        <item>能量胶</item>
+        <item>香蕉</item>
+        <item>水果</item>
+        <item>海绵</item>
+        <item>厕所</item>
+        <item>医疗</item>
+        <item>其他</item>
+    </string-array>
+</resources>
