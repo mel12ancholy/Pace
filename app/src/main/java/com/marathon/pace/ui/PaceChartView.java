@@ -154,14 +154,25 @@ public class PaceChartView extends View {
             step = 10;
         }
         float xLabelY = bottom + dp(17);
-        for (double km = 0; km <= plan.distanceKm + 1e-9; km += step) {
-            float x = left + (float) (km / plan.distanceKm) * chartWidth;
-            canvas.drawText(PaceUtils.formatKm(km), x, xLabelY, axisTextPaint);
-        }
         float lastX = left + chartWidth;
         double lastKm = plan.distanceKm;
-        if (lastKm % step > 0.01) {
-            canvas.drawText(PaceUtils.formatKm(lastKm), lastX, xLabelY, axisTextPaint);
+        boolean drawLast = lastKm % step > 0.01;
+        String lastLabel = drawLast ? PaceUtils.formatKm(lastKm) : "";
+        float lastLabelWidth = drawLast ? axisTextPaint.measureText(lastLabel) : 0;
+        float lastLabelX = Math.min(lastX, width - dp(4) - lastLabelWidth / 2f);
+        for (double km = 0; km <= plan.distanceKm + 1e-9; km += step) {
+            String label = PaceUtils.formatKm(km);
+            float x = left + (float) (km / plan.distanceKm) * chartWidth;
+            if (drawLast) {
+                float half = axisTextPaint.measureText(label) / 2f;
+                if (x + half + dp(6) > lastLabelX - lastLabelWidth / 2f) {
+                    continue;
+                }
+            }
+            canvas.drawText(label, x, xLabelY, axisTextPaint);
+        }
+        if (drawLast) {
+            canvas.drawText(lastLabel, lastLabelX, xLabelY, axisTextPaint);
         }
 
         // baseline

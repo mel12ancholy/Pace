@@ -71,6 +71,24 @@ public class RacePlanTest {
     }
 
     @Test
+    public void uniformPaceAtBaselineKeepsTarget() {
+        RacePlan plan = RacePlan.generate(42.195, 12600);
+        plan.applyUniformPace(plan.baselinePaceSec);
+        assertEquals(0, plan.modifiedCount());
+        assertEquals(12600, plan.finalSeconds());
+    }
+
+    @Test
+    public void quickPaceShiftIsExact() {
+        RacePlan plan = RacePlan.generate(42.195, 12600);
+        plan.segments.get(5).paceSec = plan.baselinePaceSec - 10;
+        assertEquals(12590, plan.finalSeconds());
+        plan.resetToLinear();
+        plan.applyUniformPace(plan.baselinePaceSec - 10);
+        assertEquals(12179, plan.finalSeconds());
+    }
+
+    @Test
     public void removesSuppliesOutsideNewDistance() {
         RacePlan plan = RacePlan.generate(42.195, 12600);
         plan.supplies.add(new SupplyPoint(5, 0, 10, ""));

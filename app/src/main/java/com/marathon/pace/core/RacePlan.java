@@ -80,7 +80,7 @@ public class RacePlan {
         }
     }
 
-    public void applyUniformPace(int paceSec) {
+    public void applyUniformPace(double paceSec) {
         for (Segment segment : segments) {
             segment.paceSec = paceSec;
         }

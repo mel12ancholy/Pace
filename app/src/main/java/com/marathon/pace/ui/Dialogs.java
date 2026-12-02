@@ -6,6 +6,8 @@ import android.app.Dialog;
 import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
@@ -39,7 +41,7 @@ public final class Dialogs {
     }
 
     private interface PaceCallback {
-        void onPace(int paceSec);
+        void onPace(double paceSec);
     }
 
     // ---------------------------------------------------------------- pace
@@ -49,16 +51,15 @@ public final class Dialogs {
         if (plan == null || index < 0 || index >= plan.segments.size()) {
             return;
         }
-        Segment segment = plan.segments.get(index);
+        final Segment segment = plan.segments.get(index);
         String subtitle = activity.getString(R.string.plan_pace_subtitle,
                 index + 1,
                 PaceUtils.formatKm(segment.lengthKm),
                 PaceUtils.formatPace(plan.baselinePaceSec));
         showPaceEditor(activity, activity.getString(R.string.plan_pace_title), subtitle,
-                PaceUtils.formatPace(segment.paceSec), segment.displayPaceSec(),
-                (int) Math.round(plan.baselinePaceSec), new PaceCallback() {
+                segment.paceSec, plan.baselinePaceSec, new PaceCallback() {
                     @Override
-                    public void onPace(int paceSec) {
+                    public void onPace(double paceSec) {
                         segment.paceSec = paceSec;
                         onChanged.run();
                     }
@@ -73,12 +74,11 @@ public final class Dialogs {
         showPaceEditor(activity,
                 activity.getString(R.string.plan_uniform_title),
                 activity.getString(R.string.plan_uniform_subtitle, PaceUtils.formatPace(plan.baselinePaceSec)),
-                PaceUtils.formatPace(plan.baselinePaceSec),
-                (int) Math.round(plan.baselinePaceSec),
-                (int) Math.round(plan.baselinePaceSec),
+                plan.baselinePaceSec,
+                plan.baselinePaceSec,
                 new PaceCallback() {
                     @Override
-                    public void onPace(int paceSec) {
+                    public void onPace(double paceSec) {
                         plan.applyUniformPace(paceSec);
                         onChanged.run();
                     }
@@ -86,7 +86,7 @@ public final class Dialogs {
     }
 
     private static void showPaceEditor(final Activity activity, String title, String subtitle,
-                                       String initialText, final int fallbackPace, final int baselinePace,
+                                       final double initialPaceSec, final double baselinePaceSec,
                                        final PaceCallback callback) {
         final Dialog dialog = baseDialog(activity, R.layout.dialog_pace);
         TextView titleView = dialog.findViewById(R.id.pace_title);
@@ -94,8 +94,29 @@ public final class Dialogs {
         final EditText input = dialog.findViewById(R.id.pace_input);
         titleView.setText(title);
         subtitleView.setText(subtitle);
-        input.setText(initialText);
+
+        final double[] exactPace = {initialPaceSec};
+        final boolean[] userEdited = {false};
+        final boolean[] programmatic = {false};
+
+        input.setText(PaceUtils.formatPace(initialPaceSec));
         input.setSelection(input.getText().length());
+        input.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (!programmatic[0]) {
+                    userEdited[0] = true;
+                }
+            }
+        });
 
         int[] ids = {R.id.pace_minus_10, R.id.pace_minus_5, R.id.pace_minus_1,
                 R.id.pace_plus_1, R.id.pace_plus_5, R.id.pace_plus_10};
@@ -105,7 +126,19 @@ public final class Dialogs {
             dialog.findViewById(ids[i]).setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    adjustPace(input, delta, fallbackPace);
+                    double current = exactPace[0];
+                    if (userEdited[0]) {
+                        try {
+                            current = PaceUtils.parsePaceSeconds(input.getText().toString());
+                        } catch (IllegalArgumentException ignored) {
+                            current = exactPace[0];
+                        }
+                    }
+                    double next = Math.max(PaceUtils.MIN_PACE_SEC,
+                            Math.min(PaceUtils.MAX_PACE_SEC, current + delta));
+                    exactPace[0] = next;
+                    setPaceText(input, PaceUtils.formatPace(next), programmatic);
+                    userEdited[0] = false;
                 }
             });
         }
@@ -113,8 +146,9 @@ public final class Dialogs {
         dialog.findViewById(R.id.pace_restore).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                input.setText(PaceUtils.formatPace(baselinePace));
-                input.setSelection(input.getText().length());
+                exactPace[0] = baselinePaceSec;
+                setPaceText(input, PaceUtils.formatPace(baselinePaceSec), programmatic);
+                userEdited[0] = false;
             }
         });
         dialog.findViewById(R.id.pace_cancel).setOnClickListener(new View.OnClickListener() {
@@ -126,12 +160,16 @@ public final class Dialogs {
         dialog.findViewById(R.id.pace_ok).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                int pace;
-                try {
-                    pace = PaceUtils.parsePaceSeconds(input.getText().toString());
-                } catch (IllegalArgumentException e) {
-                    input.setError(activity.getString(R.string.plan_invalid_pace));
-                    return;
+                double pace;
+                if (userEdited[0]) {
+                    try {
+                        pace = PaceUtils.parsePaceSeconds(input.getText().toString());
+                    } catch (IllegalArgumentException e) {
+                        input.setError(activity.getString(R.string.plan_invalid_pace));
+                        return;
+                    }
+                } else {
+                    pace = exactPace[0];
                 }
                 callback.onPace(pace);
                 dialog.dismiss();
@@ -141,16 +179,11 @@ public final class Dialogs {
         showSized(dialog, 0.92f, 0f);
     }
 
-    private static void adjustPace(EditText input, int delta, int fallbackPace) {
-        int current = fallbackPace;
-        try {
-            current = PaceUtils.parsePaceSeconds(input.getText().toString());
-        } catch (IllegalArgumentException ignored) {
-            // keep fallback
-        }
-        int next = Math.max(PaceUtils.MIN_PACE_SEC, Math.min(PaceUtils.MAX_PACE_SEC, current + delta));
-        input.setText(PaceUtils.formatPace(next));
+    private static void setPaceText(EditText input, String text, boolean[] programmatic) {
+        programmatic[0] = true;
+        input.setText(text);
         input.setSelection(input.getText().length());
+        programmatic[0] = false;
     }
 
     // ------------------------------------------------------- segment list
@@ -405,7 +438,7 @@ public final class Dialogs {
             }
         });
 
-        showSized(dialog, 0.92f, 0.82f);
+        showSized(dialog, 0.92f, 0f);
     }
 
     private static void fillPlanDetail(Activity activity, LinearLayout content, HistoryEntry entry) {

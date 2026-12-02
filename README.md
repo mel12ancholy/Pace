@@ -3,7 +3,7 @@
 一个完全离线的 Android 配速规划工具。原生 Java 实现，不使用 AndroidX，无第三方运行时依赖，不申请任何权限，无广告与统计 SDK。
 
 - 包名：`com.marathon.pace`
-- 版本：1.0.0（versionCode 1）
+- 版本：1.0.1（versionCode 2）
 - 支持：Android 7.0+（minSdk 24），targetSdk 34
 
 ## 功能
@@ -17,7 +17,7 @@
 
 ## 安装
 
-直接安装 `dist/MarathonPace-v1.0.0.apk`。升级新版本时请覆盖安装，不要先卸载，否则历史与当前方案会被清除。
+直接安装 `dist/MarathonPace-v1.0.1.apk`。升级新版本时请覆盖安装，不要先卸载，否则历史与当前方案会被清除。
 
 ## 从源码构建
 
