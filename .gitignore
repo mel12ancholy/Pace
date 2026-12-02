@@ -1,0 +1,11 @@
+.toolchain/
+.gradle/
+build/
+app/build/
+local.properties
+dist/
+.idea/
+*.iml
+.DS_Store
+captures/
+*.hprof
