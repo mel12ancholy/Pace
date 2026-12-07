@@ -32,50 +32,51 @@
                     android:layout_height="wrap_content"
                     android:text="@string/plan_distance_title" />
 
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/input_height"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_input">
-
-                    <Spinner
-                        android:id="@+id/distance_spinner"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@android:color/transparent"
-                        android:entries="@array/distance_presets"
-                        android:paddingLeft="12dp"
-                        android:paddingRight="34dp"
-                        android:spinnerMode="dialog" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:paddingRight="14dp"
-                        android:text="▾"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="14sp"
-                        android:layout_gravity="end" />
-                </FrameLayout>
-
                 <LinearLayout
-                    android:id="@+id/custom_distance_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal"
-                    android:visibility="gone">
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
 
-                    <EditText
-                        android:id="@+id/custom_distance"
-                        style="@style/Input"
+                    <FrameLayout
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="@dimen/input_height"
                         android:layout_weight="1"
-                        android:hint="@string/plan_custom_distance_hint"
-                        android:inputType="numberDecimal"
-                        android:maxLength="10" />
+                        android:background="@drawable/bg_input">
+
+                        <EditText
+                            android:id="@+id/distance_input"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@android:color/transparent"
+                            android:gravity="center_vertical"
+                            android:hint="@string/plan_distance_hint"
+                            android:inputType="numberDecimal"
+                            android:maxLength="10"
+                            android:paddingLeft="12dp"
+                            android:paddingTop="0dp"
+                            android:paddingRight="34dp"
+                            android:paddingBottom="0dp"
+                            android:singleLine="true"
+                            android:textColor="@color/text"
+                            android:textColorHint="@color/text_tertiary"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/distance_preset_button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="end"
+                            android:clickable="true"
+                            android:contentDescription="@string/cd_distance_presets"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="14dp"
+                            android:text="▾"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="14sp" />
+                    </FrameLayout>
 
                     <FrameLayout
                         android:layout_width="96dp"
@@ -84,7 +85,7 @@
                         android:background="@drawable/bg_input">
 
                         <Spinner
-                            android:id="@+id/custom_distance_unit"
+                            android:id="@+id/distance_unit"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:background="@android:color/transparent"

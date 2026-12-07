@@ -18,14 +18,28 @@ public class RacePlan {
     public double distanceKm;
     public int targetSec;
     public double baselinePaceSec;
+    /** Unit the distance was entered in; only affects display and sub-page defaults. */
+    public DistanceUnit distanceUnit = DistanceUnit.KM;
+    /** Pace display unit for the segment editor; KM or MILE. */
+    public DistanceUnit paceUnit = DistanceUnit.KM;
+    /** Unit used by supply positions; KM, METER or MILE. */
+    public DistanceUnit supplyUnit = DistanceUnit.KM;
     public final List<Segment> segments = new ArrayList<>();
     public final List<SupplyPoint> supplies = new ArrayList<>();
 
     public static RacePlan generate(double distanceKm, int targetSec) {
+        return generate(distanceKm, targetSec, DistanceUnit.KM);
+    }
+
+    public static RacePlan generate(double distanceKm, int targetSec, DistanceUnit unit) {
+        DistanceUnit display = unit == null ? DistanceUnit.KM : unit;
         RacePlan plan = new RacePlan();
         plan.distanceKm = distanceKm;
         plan.targetSec = targetSec;
         plan.baselinePaceSec = targetSec / distanceKm;
+        plan.distanceUnit = display;
+        plan.paceUnit = display == DistanceUnit.MILE ? DistanceUnit.MILE : DistanceUnit.KM;
+        plan.supplyUnit = display;
         int count = (int) Math.ceil(distanceKm - 1e-9);
         for (int i = 0; i < count; i++) {
             double length = Math.min(1.0, distanceKm - i);
@@ -113,6 +127,9 @@ public class RacePlan {
             object.put("distanceKm", distanceKm);
             object.put("targetSec", targetSec);
             object.put("baselinePaceSec", baselinePaceSec);
+            object.put("distanceUnit", distanceUnit.name());
+            object.put("paceUnit", paceUnit.name());
+            object.put("supplyUnit", supplyUnit.name());
             JSONArray segmentArray = new JSONArray();
             for (Segment segment : segments) {
                 segmentArray.put(segment.toJson());
@@ -145,6 +162,12 @@ public class RacePlan {
         if (plan.baselinePaceSec <= 0) {
             plan.baselinePaceSec = target / distance;
         }
+        plan.distanceUnit = parseUnit(object.optString("distanceUnit", null), DistanceUnit.KM);
+        plan.paceUnit = parseUnit(object.optString("paceUnit", null), plan.distanceUnit);
+        if (plan.paceUnit == DistanceUnit.METER) {
+            plan.paceUnit = DistanceUnit.KM;
+        }
+        plan.supplyUnit = parseUnit(object.optString("supplyUnit", null), plan.distanceUnit);
         JSONArray segmentArray = object.optJSONArray("segments");
         if (segmentArray != null) {
             for (int i = 0; i < segmentArray.length(); i++) {
@@ -155,7 +178,10 @@ public class RacePlan {
             }
         }
         if (plan.segments.isEmpty()) {
-            return generate(distance, target);
+            RacePlan generated = generate(distance, target, plan.distanceUnit);
+            generated.paceUnit = plan.paceUnit;
+            generated.supplyUnit = plan.supplyUnit;
+            return generated;
         }
         JSONArray supplyArray = object.optJSONArray("supplies");
         if (supplyArray != null) {
@@ -168,5 +194,16 @@ public class RacePlan {
         }
         plan.sortSupplies();
         return plan;
+    }
+
+    private static DistanceUnit parseUnit(String name, DistanceUnit fallback) {
+        if (name != null) {
+            for (DistanceUnit unit : DistanceUnit.values()) {
+                if (unit.name().equals(name)) {
+                    return unit;
+                }
+            }
+        }
+        return fallback;
     }
 }

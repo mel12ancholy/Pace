@@ -20,6 +20,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import com.marathon.pace.R;
+import com.marathon.pace.core.DistanceUnit;
 import com.marathon.pace.core.HistoryEntry;
 import com.marathon.pace.core.PaceUtils;
 import com.marathon.pace.core.RacePlan;
@@ -46,18 +47,26 @@ public final class Dialogs {
 
     public static void showPaceDialog(final Activity activity, final RacePlan plan, int index,
                                       final Runnable onChanged) {
+        showPaceDialog(activity, plan, index, UnitText.effectivePaceUnit(plan), onChanged);
+    }
+
+    public static void showPaceDialog(final Activity activity, final RacePlan plan, int index,
+                                      DistanceUnit paceUnit, final Runnable onChanged) {
         if (plan == null || index < 0 || index >= plan.segments.size()) {
             return;
         }
         final Segment segment = plan.segments.get(index);
+        final DistanceUnit unit = normalizePaceUnit(paceUnit);
         String subtitle = activity.getString(R.string.plan_pace_subtitle,
                 index + 1,
                 PaceUtils.formatKm(segment.lengthKm),
-                PaceUtils.formatPace(plan.baselinePaceSec));
+                UnitText.paceValue(plan.baselinePaceSec, unit),
+                UnitText.label(activity, unit));
         showPaceEditor(activity, activity.getString(R.string.plan_pace_title), subtitle,
-                segment.paceSec, plan.baselinePaceSec, new PaceCallback() {
+                segment.paceSec, plan.baselinePaceSec, unit, new PaceCallback() {
                     @Override
                     public void onPace(double paceSec) {
+                        plan.paceUnit = unit;
                         segment.paceSec = paceSec;
                         onChanged.run();
                     }
@@ -66,17 +75,27 @@ public final class Dialogs {
 
     public static void showUniformPaceDialog(final Activity activity, final RacePlan plan,
                                              final Runnable onChanged) {
+        showUniformPaceDialog(activity, plan, UnitText.effectivePaceUnit(plan), onChanged);
+    }
+
+    public static void showUniformPaceDialog(final Activity activity, final RacePlan plan,
+                                             DistanceUnit paceUnit, final Runnable onChanged) {
         if (plan == null) {
             return;
         }
+        final DistanceUnit unit = normalizePaceUnit(paceUnit);
         showPaceEditor(activity,
                 activity.getString(R.string.plan_uniform_title),
-                activity.getString(R.string.plan_uniform_subtitle, PaceUtils.formatPace(plan.baselinePaceSec)),
+                activity.getString(R.string.plan_uniform_subtitle,
+                        UnitText.paceValue(plan.baselinePaceSec, unit),
+                        UnitText.label(activity, unit)),
                 plan.baselinePaceSec,
                 plan.baselinePaceSec,
+                unit,
                 new PaceCallback() {
                     @Override
                     public void onPace(double paceSec) {
+                        plan.paceUnit = unit;
                         plan.applyUniformPace(paceSec);
                         onChanged.run();
                     }
@@ -85,7 +104,8 @@ public final class Dialogs {
 
     private static void showPaceEditor(final Activity activity, String title, String subtitle,
                                        final double initialPaceSec, final double baselinePaceSec,
-                                       final PaceCallback callback) {
+                                       DistanceUnit paceUnit, final PaceCallback callback) {
+        final DistanceUnit unit = normalizePaceUnit(paceUnit);
         final Dialog dialog = baseDialog(activity, R.layout.dialog_pace);
         TextView titleView = dialog.findViewById(R.id.pace_title);
         TextView subtitleView = dialog.findViewById(R.id.pace_subtitle);
@@ -93,10 +113,13 @@ public final class Dialogs {
         titleView.setText(title);
         subtitleView.setText(subtitle);
 
-        final double[] exactPace = {initialPaceSec};
+        final double initialDisplay = unit.paceToUnit(initialPaceSec);
+        final double baselineDisplay = unit.paceToUnit(baselinePaceSec);
+        final double[] exactPace = {initialDisplay};
         final boolean[] userEdited = {false};
+        final boolean[] exactChanged = {false};
 
-        wheel.setPaceSeconds((int) Math.round(initialPaceSec));
+        wheel.setPaceSeconds((int) Math.round(initialDisplay));
         wheel.setOnChangedListener(new Runnable() {
             @Override
             public void run() {
@@ -123,6 +146,7 @@ public final class Dialogs {
                     double next = Math.max(PaceUtils.MIN_PACE_SEC,
                             Math.min(PaceUtils.WHEEL_MAX_PACE_SEC, current + delta));
                     exactPace[0] = next;
+                    exactChanged[0] = true;
                     wheel.setPaceSeconds((int) Math.round(next));
                     userEdited[0] = false;
                 }
@@ -132,8 +156,9 @@ public final class Dialogs {
         dialog.findViewById(R.id.pace_restore).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                exactPace[0] = baselinePaceSec;
-                wheel.setPaceSeconds((int) Math.round(baselinePaceSec));
+                exactPace[0] = baselineDisplay;
+                exactChanged[0] = true;
+                wheel.setPaceSeconds((int) Math.round(baselineDisplay));
                 userEdited[0] = false;
             }
         });
@@ -149,13 +174,15 @@ public final class Dialogs {
                 double pace;
                 if (userEdited[0]) {
                     try {
-                        pace = wheel.getPaceSeconds();
+                        pace = unit.paceFromUnit(wheel.getPaceSeconds());
                     } catch (IllegalArgumentException e) {
                         wheel.setError(activity.getString(R.string.plan_invalid_pace));
                         return;
                     }
+                } else if (exactChanged[0]) {
+                    pace = unit.paceFromUnit(exactPace[0]);
                 } else {
-                    pace = exactPace[0];
+                    pace = initialPaceSec;
                 }
                 callback.onPace(pace);
                 dialog.dismiss();
@@ -163,6 +190,10 @@ public final class Dialogs {
         });
 
         showSized(dialog, 0.92f, 0f);
+    }
+
+    private static DistanceUnit normalizePaceUnit(DistanceUnit unit) {
+        return unit == DistanceUnit.MILE ? DistanceUnit.MILE : DistanceUnit.KM;
     }
 
     // ------------------------------------------------------- segment list
@@ -175,18 +206,46 @@ public final class Dialogs {
         final Dialog dialog = baseDialog(activity, R.layout.dialog_segment_list);
         final TextView subtitle = dialog.findViewById(R.id.segment_list_subtitle);
         final ListView listView = dialog.findViewById(R.id.segment_list);
-        final SegmentAdapter adapter = new SegmentAdapter(activity, plan);
+        final TextView unitToggle = dialog.findViewById(R.id.segment_unit_toggle);
+        final DistanceUnit[] paceUnit = {UnitText.effectivePaceUnit(plan)};
+        final SegmentAdapter adapter = new SegmentAdapter(activity, plan, paceUnit[0]);
         listView.setAdapter(adapter);
-        updateSegmentSubtitle(activity, plan, subtitle);
+
+        final Runnable updateUnitUi = new Runnable() {
+            @Override
+            public void run() {
+                unitToggle.setVisibility(UnitText.supportsPaceToggle(plan) ? View.VISIBLE : View.GONE);
+                boolean enabled = plan.modifiedCount() == 0;
+                unitToggle.setText(activity.getString(R.string.plan_unit_toggle_fmt,
+                        UnitText.label(activity, paceUnit[0])));
+                unitToggle.setEnabled(enabled);
+                unitToggle.setTextColor(activity.getResources().getColor(
+                        enabled ? R.color.primary : R.color.text_tertiary, activity.getTheme()));
+                adapter.setPaceUnit(paceUnit[0]);
+                adapter.notifyDataSetChanged();
+                updateSegmentSubtitle(activity, plan, subtitle, paceUnit[0]);
+            }
+        };
+        updateUnitUi.run();
+
+        unitToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (plan.modifiedCount() > 0) {
+                    return;
+                }
+                paceUnit[0] = paceUnit[0] == DistanceUnit.MILE ? DistanceUnit.KM : DistanceUnit.MILE;
+                updateUnitUi.run();
+            }
+        });
 
         listView.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                showPaceDialog(activity, plan, position, new Runnable() {
+                showPaceDialog(activity, plan, position, paceUnit[0], new Runnable() {
                     @Override
                     public void run() {
-                        adapter.notifyDataSetChanged();
-                        updateSegmentSubtitle(activity, plan, subtitle);
+                        updateUnitUi.run();
                         onChanged.run();
                     }
                 });
@@ -196,11 +255,10 @@ public final class Dialogs {
         dialog.findViewById(R.id.segment_uniform).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showUniformPaceDialog(activity, plan, new Runnable() {
+                showUniformPaceDialog(activity, plan, paceUnit[0], new Runnable() {
                     @Override
                     public void run() {
-                        adapter.notifyDataSetChanged();
-                        updateSegmentSubtitle(activity, plan, subtitle);
+                        updateUnitUi.run();
                         onChanged.run();
                     }
                 });
@@ -215,8 +273,9 @@ public final class Dialogs {
                             @Override
                             public void run() {
                                 plan.resetToLinear();
-                                adapter.notifyDataSetChanged();
-                                updateSegmentSubtitle(activity, plan, subtitle);
+                                plan.paceUnit = UnitText.defaultPaceUnit(plan);
+                                paceUnit[0] = plan.paceUnit;
+                                updateUnitUi.run();
                                 onChanged.run();
                             }
                         });
@@ -233,9 +292,12 @@ public final class Dialogs {
         showSized(dialog, 0.92f, 0.82f);
     }
 
-    private static void updateSegmentSubtitle(Activity activity, RacePlan plan, TextView subtitle) {
+    private static void updateSegmentSubtitle(Activity activity, RacePlan plan, TextView subtitle,
+                                               DistanceUnit unit) {
         subtitle.setText(activity.getString(R.string.plan_segments_subtitle,
-                PaceUtils.formatPace(plan.baselinePaceSec), plan.modifiedCount()));
+                UnitText.paceValue(plan.baselinePaceSec, unit),
+                UnitText.label(activity, unit),
+                plan.modifiedCount()));
     }
 
     // ------------------------------------------------------------- supply
@@ -247,12 +309,56 @@ public final class Dialogs {
         }
         final Dialog dialog = baseDialog(activity, R.layout.dialog_supply);
         TextView title = dialog.findViewById(R.id.supply_dialog_title);
+        final TextView positionLabel = dialog.findViewById(R.id.supply_position_label);
+        final TextView unitToggle = dialog.findViewById(R.id.supply_unit_toggle);
         final EditText positionInput = dialog.findViewById(R.id.supply_position);
         final EditText secondsInput = dialog.findViewById(R.id.supply_seconds);
         final EditText noteInput = dialog.findViewById(R.id.supply_note);
         final Spinner typeSpinner = dialog.findViewById(R.id.supply_type);
 
         title.setText(existing == null ? R.string.plan_supply_add_title : R.string.plan_supply_edit_title);
+
+        final boolean hasSupplies = !plan.supplies.isEmpty();
+        final boolean canToggle = !hasSupplies && UnitText.supportsSupplyToggle(plan);
+        final DistanceUnit[] supplyUnit = {UnitText.effectiveSupplyUnit(plan)};
+
+        final Runnable updateUnitUi = new Runnable() {
+            @Override
+            public void run() {
+                unitToggle.setVisibility(UnitText.supportsSupplyToggle(plan) ? View.VISIBLE : View.GONE);
+                unitToggle.setText(activity.getString(R.string.plan_unit_toggle_fmt,
+                        UnitText.label(activity, supplyUnit[0])));
+                unitToggle.setEnabled(canToggle);
+                unitToggle.setTextColor(activity.getResources().getColor(
+                        canToggle ? R.color.primary : R.color.text_tertiary, activity.getTheme()));
+                positionLabel.setText(activity.getString(R.string.plan_supply_position_fmt,
+                        UnitText.label(activity, supplyUnit[0])));
+            }
+        };
+        updateUnitUi.run();
+
+        unitToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!canToggle) {
+                    return;
+                }
+                DistanceUnit oldUnit = supplyUnit[0];
+                supplyUnit[0] = oldUnit == DistanceUnit.MILE ? DistanceUnit.KM : DistanceUnit.MILE;
+                String raw = positionInput.getText().toString().trim();
+                if (!raw.isEmpty()) {
+                    try {
+                        double oldValue = Double.parseDouble(raw);
+                        double km = oldUnit.toKm(oldValue);
+                        positionInput.setText(UnitText.fromKm(supplyUnit[0], km));
+                    } catch (NumberFormatException ignored) {
+                        // Keep the invalid text so the save-time error explains the range.
+                    }
+                }
+                positionInput.setError(null);
+                updateUnitUi.run();
+            }
+        });
 
         String[] types = activity.getResources().getStringArray(R.array.supply_types);
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(activity,
@@ -261,7 +367,7 @@ public final class Dialogs {
         typeSpinner.setAdapter(typeAdapter);
 
         if (existing != null) {
-            positionInput.setText(PaceUtils.formatKm(existing.km));
+            positionInput.setText(UnitText.fromKm(supplyUnit[0], existing.km));
             secondsInput.setText(String.valueOf(existing.seconds));
             noteInput.setText(existing.note);
             typeSpinner.setSelection(Math.max(0, Math.min(existing.typeIndex, types.length - 1)));
@@ -295,17 +401,22 @@ public final class Dialogs {
         dialog.findViewById(R.id.supply_save).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                double km;
+                DistanceUnit unit = supplyUnit[0];
+                double value;
                 try {
-                    km = Double.parseDouble(positionInput.getText().toString().trim());
+                    value = Double.parseDouble(positionInput.getText().toString().trim());
                 } catch (NumberFormatException e) {
-                    positionInput.setError(activity.getString(R.string.plan_supply_invalid_position,
-                            PaceUtils.formatKm(plan.distanceKm)));
+                    showSupplyPositionError(activity, positionInput, plan, unit);
                     return;
                 }
+                if (Double.isNaN(value) || Double.isInfinite(value)) {
+                    showSupplyPositionError(activity, positionInput, plan, unit);
+                    return;
+                }
+                double km = DistanceUnit.roundKm(unit.toKm(value));
+                km = DistanceUnit.clampKm(km, 0, plan.distanceKm);
                 if (km < 0 || km > plan.distanceKm + 1e-9) {
-                    positionInput.setError(activity.getString(R.string.plan_supply_invalid_position,
-                            PaceUtils.formatKm(plan.distanceKm)));
+                    showSupplyPositionError(activity, positionInput, plan, unit);
                     return;
                 }
                 int seconds;
@@ -322,6 +433,7 @@ public final class Dialogs {
                 int typeIndex = Math.max(0, typeSpinner.getSelectedItemPosition());
                 String note = noteInput.getText().toString().trim();
 
+                plan.supplyUnit = unit;
                 if (existing == null) {
                     plan.supplies.add(new SupplyPoint(km, typeIndex, seconds, note));
                 } else {
@@ -337,6 +449,12 @@ public final class Dialogs {
         });
 
         showSized(dialog, 0.92f, 0f);
+    }
+
+    private static void showSupplyPositionError(Activity activity, EditText input, RacePlan plan,
+                                                 DistanceUnit unit) {
+        input.setError(activity.getString(R.string.plan_supply_invalid_position_fmt,
+                UnitText.fromKm(unit, plan.distanceKm), UnitText.label(activity, unit)));
     }
 
     // ------------------------------------------------------------- result
@@ -477,7 +595,7 @@ public final class Dialogs {
                         : activity.getString(R.string.plan_supply_row_note_suffix, supply.note);
                 addRow(activity, content,
                         activity.getString(R.string.plan_supply_row_title,
-                                PaceUtils.formatKm(supply.km), types[typeIndex]),
+                                UnitText.distance(activity, supply.km, plan.supplyUnit), types[typeIndex]),
                         activity.getString(R.string.history_plan_supply_detail, supply.seconds, noteSuffix));
             }
         }

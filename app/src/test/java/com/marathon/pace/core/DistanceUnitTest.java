@@ -35,4 +35,21 @@ public class DistanceUnitTest {
             assertEquals(km, unit.toKm(unit.fromKm(km)), 1e-9);
         }
     }
+
+    @Test
+    public void convertsPace() {
+        assertEquals(300, DistanceUnit.KM.paceToUnit(300), 1e-9);
+        assertEquals(482.8032, DistanceUnit.MILE.paceToUnit(300), 1e-4);
+        assertEquals(300, DistanceUnit.MILE.paceFromUnit(482.8032), 1e-4);
+        assertEquals(299, DistanceUnit.MILE.paceFromUnit(DistanceUnit.MILE.paceToUnit(299)), 1e-9);
+    }
+
+    @Test
+    public void roundsAndClampsDistance() {
+        assertEquals(42.195, DistanceUnit.roundKm(42.19504), 1e-9);
+        assertEquals(42.1951, DistanceUnit.roundKm(42.19507), 1e-9);
+        assertEquals(DistanceUnit.MAX_KM, DistanceUnit.clampKm(42.19507, DistanceUnit.MIN_KM, DistanceUnit.MAX_KM), 1e-9);
+        assertEquals(DistanceUnit.MIN_KM, DistanceUnit.clampKm(0.99995, DistanceUnit.MIN_KM, DistanceUnit.MAX_KM), 1e-9);
+        assertEquals(5.0, DistanceUnit.clampKm(5.0, DistanceUnit.MIN_KM, DistanceUnit.MAX_KM), 1e-9);
+    }
 }

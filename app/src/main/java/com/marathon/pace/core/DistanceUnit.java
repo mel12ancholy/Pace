@@ -24,11 +24,37 @@ public enum DistanceUnit {
         return km / kmPerUnit;
     }
 
+    /** Converts a pace in seconds per kilometre to seconds per this unit. */
+    public double paceToUnit(double secondsPerKm) {
+        return secondsPerKm * kmPerUnit;
+    }
+
+    /** Converts a pace in seconds per this unit back to seconds per kilometre. */
+    public double paceFromUnit(double secondsPerUnit) {
+        return secondsPerUnit / kmPerUnit;
+    }
+
     public double minValue() {
         return MIN_KM / kmPerUnit;
     }
 
     public double maxValue() {
         return MAX_KM / kmPerUnit;
+    }
+
+    /** Rounds kilometres to 0.1 m (four decimals). */
+    public static double roundKm(double km) {
+        return Math.round(km * 10000.0) / 10000.0;
+    }
+
+    /** Clamps values within 0.1 m of a bound, matching the four-decimal display. */
+    public static double clampKm(double km, double min, double max) {
+        if (km < min && km >= min - 1e-4) {
+            return min;
+        }
+        if (km > max && km <= max + 1e-4) {
+            return max;
+        }
+        return km;
     }
 }

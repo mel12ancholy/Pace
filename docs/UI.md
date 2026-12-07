@@ -17,10 +17,9 @@
 卡片顺序：
 
 1. 比赛距离卡片
-   - `distance_spinner`：`R.array.distance_presets`，最后一项“自定义”索引为 `CUSTOM_INDEX=8`。
-   - `custom_distance_row`：仅自定义时可见。
-     - `custom_distance`：数字输入，`numberDecimal`，最多 10 字符。
-     - `custom_distance_unit`：单位 Spinner，`R.array.distance_units` = km / m / 英里，默认 km。
+   - `distance_input`：数字输入，`numberDecimal`，最多 10 字符；默认 `42.195`。
+   - `distance_preset_button`：输入框右侧 ▾，弹出 `R.array.distance_presets`（纯数字 1/3/5/10/15/21.0975/30/42.195），只写入数字。
+   - `distance_unit`：单位 Spinner，`R.array.distance_units` = km / m / 英里，默认 km。
    - `target_time_wheel`：`WheelTimeInput`，默认 3:30:00。
    - `generate_button`：`PrimaryButton`。
 2. 配速图卡片：`pace_chart`（`PaceChartView`）、`supply_legend`。
@@ -30,9 +29,10 @@
 
 单位行为：
 
-- 单位选择器只决定数字的解释方式，切换时数字保持不变；生成方案时按所选单位换算为 km。
-- 校验错误文案由 `distanceRangeError()` 生成，范围随单位变化。
-- 从历史方案恢复时，自定义距离固定显示为 km 单位。
+- 单位选择器只决定数字的解释方式，切换时数字保持不变；生成方案时按当前单位换算为 km。
+- 预设只写数字，不改变当前单位。
+- 校验错误文案由 `distanceRangeError()` 生成，范围随单位变化（m 为 1000–42195，英里约 0.6214–26.2188）。
+- 从当前方案恢复时按 `plan.distanceUnit` 回填数字与单位；旧方案缺省为 km。
 
 ## 计算器页（view_calc.xml / CalcSection.java）
 
@@ -76,13 +76,15 @@
 | --- | --- | --- |
 | `showPaceDialog` | `dialog_pace.xml` | 单段配速；`pace_wheel` + 6 个快捷 chip |
 | `showUniformPaceDialog` | `dialog_pace.xml` | 统一配速，复用同一编辑器 |
-| `showSegmentList` | `dialog_segment_list.xml` | 每公里列表，`SegmentAdapter` |
-| `showSupplyDialog` | `dialog_supply.xml` | 补给位置/类型/秒数/备注；秒数保持数字输入 |
+| `showSegmentList` | `dialog_segment_list.xml` | 每公里列表，`SegmentAdapter`；标题行 `segment_unit_toggle` 切换 km/英里 |
+| `showSupplyDialog` | `dialog_supply.xml` | 补给位置/类型/秒数/备注；标题行 `supply_unit_toggle`，位置标签随单位变化；秒数保持数字输入 |
 | `showResult` | `dialog_result.xml` | 最终成绩 |
 | `showHistoryDetail` | `dialog_history_detail.xml` | 内容自适应，内部 `MaxHeightScrollView` |
 | `showAbout` | `dialog_about.xml` | 版本信息 |
 
 `showPaceEditor` 的关键点见 `docs/ARCHITECTURE.md` 的“精确配速约定”：未转动滚轮时回传原始 `double`，转动后才用整数秒。
+
+子页面单位切换的默认值、换算与锁定规则见 `docs/ARCHITECTURE.md` 的“子页面单位切换”。单位文案、数值格式化与锁定判断集中在 `ui/UnitText.java`，不要在弹窗里重复实现。
 
 ## 样式与视觉
 

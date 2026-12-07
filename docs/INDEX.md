@@ -7,7 +7,7 @@
 | 我要改什么 | 先读 | 主要文件 |
 | --- | --- | --- |
 | 配速/时间/距离的解析、格式化、边界 | `docs/ARCHITECTURE.md` | `app/src/main/java/com/marathon/pace/core/PaceUtils.java` |
-| 距离单位（km / m / 英里）换算 | `docs/ARCHITECTURE.md` | `core/DistanceUnit.java`、`ui/PlanSection.java` |
+| 距离单位（km / m / 英里）换算、子页面单位切换 | `docs/ARCHITECTURE.md` | `core/DistanceUnit.java`、`ui/UnitText.java`、`ui/PlanSection.java` |
 | 方案生成、分段、补给、最终成绩 | `docs/ARCHITECTURE.md` | `core/RacePlan.java`、`core/Segment.java`、`core/SupplyPoint.java` |
 | 时/分/秒、分/秒滚轮组件 | `docs/UI.md` | `ui/WheelTimeInput.java`、`ui/WheelPaceInput.java`、`ui/WheelPickers.java`、`res/layout/view_wheel_*.xml` |
 | 方案页布局与交互 | `docs/UI.md` | `ui/PlanSection.java`、`res/layout/view_plan.xml` |

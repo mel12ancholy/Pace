@@ -7,6 +7,7 @@ import android.widget.BaseAdapter;
 import android.widget.TextView;
 
 import com.marathon.pace.R;
+import com.marathon.pace.core.DistanceUnit;
 import com.marathon.pace.core.PaceUtils;
 import com.marathon.pace.core.RacePlan;
 import com.marathon.pace.core.Segment;
@@ -16,10 +17,16 @@ public class SegmentAdapter extends BaseAdapter {
 
     private final Activity activity;
     private final RacePlan plan;
+    private DistanceUnit paceUnit;
 
-    public SegmentAdapter(Activity activity, RacePlan plan) {
+    public SegmentAdapter(Activity activity, RacePlan plan, DistanceUnit paceUnit) {
         this.activity = activity;
         this.plan = plan;
+        this.paceUnit = paceUnit;
+    }
+
+    public void setPaceUnit(DistanceUnit paceUnit) {
+        this.paceUnit = paceUnit;
     }
 
     @Override
@@ -55,10 +62,11 @@ public class SegmentAdapter extends BaseAdapter {
 
         Segment segment = plan.segments.get(position);
         holder.name.setText(label(position, segment));
-        holder.pace.setText(PaceUtils.formatPace(segment.paceSec));
+        holder.pace.setText(UnitText.paceValue(segment.paceSec, paceUnit));
 
         boolean modified = segment.isModified(plan.baselinePaceSec);
-        int delta = segment.displayPaceSec() - (int) Math.round(plan.baselinePaceSec);
+        int delta = UnitText.deltaSeconds(
+                segment.displayPaceSec() - (int) Math.round(plan.baselinePaceSec), paceUnit);
         holder.indicator.setVisibility(modified ? View.VISIBLE : View.INVISIBLE);
         if (modified) {
             holder.delta.setTextColor(activity.getResources().getColor(R.color.primary, activity.getTheme()));

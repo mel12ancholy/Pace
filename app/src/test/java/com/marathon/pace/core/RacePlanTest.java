@@ -100,7 +100,7 @@ public class RacePlanTest {
 
     @Test
     public void jsonRoundTrip() {
-        RacePlan plan = RacePlan.generate(42.195, 12600);
+        RacePlan plan = RacePlan.generate(42.195, 12600, DistanceUnit.MILE);
         plan.segments.get(3).paceSec = 310;
         plan.supplies.add(new SupplyPoint(12.5, 2, 15, "能量胶"));
         plan.sortSupplies();
@@ -111,6 +111,9 @@ public class RacePlanTest {
         assertEquals(plan.distanceKm, restored.distanceKm, 1e-9);
         assertEquals(plan.targetSec, restored.targetSec);
         assertEquals(plan.baselinePaceSec, restored.baselinePaceSec, 1e-9);
+        assertEquals(DistanceUnit.MILE, restored.distanceUnit);
+        assertEquals(DistanceUnit.MILE, restored.paceUnit);
+        assertEquals(DistanceUnit.MILE, restored.supplyUnit);
         assertEquals(plan.segments.size(), restored.segments.size());
         assertEquals(plan.segments.get(3).paceSec, restored.segments.get(3).paceSec, 1e-9);
         assertEquals(1, restored.supplies.size());
@@ -119,6 +122,38 @@ public class RacePlanTest {
         assertEquals(15, restored.supplies.get(0).seconds);
         assertEquals("能量胶", restored.supplies.get(0).note);
         assertEquals(plan.finalSeconds(), restored.finalSeconds());
+    }
+
+    @Test
+    public void generateStoresUnits() {
+        RacePlan km = RacePlan.generate(10, 3600);
+        assertEquals(DistanceUnit.KM, km.distanceUnit);
+        assertEquals(DistanceUnit.KM, km.paceUnit);
+        assertEquals(DistanceUnit.KM, km.supplyUnit);
+
+        RacePlan mile = RacePlan.generate(42.195, 12600, DistanceUnit.MILE);
+        assertEquals(DistanceUnit.MILE, mile.distanceUnit);
+        assertEquals(DistanceUnit.MILE, mile.paceUnit);
+        assertEquals(DistanceUnit.MILE, mile.supplyUnit);
+
+        RacePlan meters = RacePlan.generate(5, 1800, DistanceUnit.METER);
+        assertEquals(DistanceUnit.METER, meters.distanceUnit);
+        assertEquals(DistanceUnit.KM, meters.paceUnit);
+        assertEquals(DistanceUnit.METER, meters.supplyUnit);
+    }
+
+    @Test
+    public void oldJsonDefaultsToKilometres() throws Exception {
+        JSONObject json = new JSONObject();
+        json.put("distanceKm", 10.0);
+        json.put("targetSec", 3600);
+        json.put("baselinePaceSec", 360.0);
+        RacePlan restored = RacePlan.fromJson(json);
+        assertNotNull(restored);
+        assertEquals(DistanceUnit.KM, restored.distanceUnit);
+        assertEquals(DistanceUnit.KM, restored.paceUnit);
+        assertEquals(DistanceUnit.KM, restored.supplyUnit);
+        assertEquals(10, restored.segments.size());
     }
 
     @Test

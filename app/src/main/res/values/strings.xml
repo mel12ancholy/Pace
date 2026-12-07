@@ -7,7 +7,8 @@
     <string name="tab_history">历史</string>
 
     <string name="plan_distance_title">比赛距离</string>
-    <string name="plan_custom_distance_hint">自定义距离</string>
+    <string name="plan_distance_hint">输入距离</string>
+    <string name="plan_distance_presets_title">选择距离（%1$s）</string>
     <string name="plan_target_title">计划完赛时间</string>
     <string name="unit_hour">时</string>
     <string name="unit_minute">分</string>
@@ -50,7 +51,7 @@
     <string name="plan_uniform_title">统一设置配速</string>
     <string name="plan_apply">应用</string>
     <string name="plan_pace_title">调整配速</string>
-    <string name="plan_pace_subtitle">第 %1$d 段 · %2$s km · 基准 %3$s/km</string>
+    <string name="plan_pace_subtitle">第 %1$d 段 · %2$s km · 基准 %3$s/%4$s</string>
     <string name="plan_restore_linear">恢复线性</string>
     <string name="plan_quick_minus_10">-10s</string>
     <string name="plan_quick_minus_5">-5s</string>
@@ -60,18 +61,21 @@
     <string name="plan_quick_plus_10">+10s</string>
     <string name="plan_confirm">确定</string>
     <string name="plan_close">完成</string>
+    <string name="plan_unit_toggle_fmt">%1$s ⇄</string>
+    <string name="cd_switch_unit">切换单位</string>
     <string name="plan_supply_add_title">添加补给点</string>
     <string name="plan_supply_edit_title">编辑补给点</string>
-    <string name="plan_supply_position">位置（km）</string>
+    <string name="plan_supply_position">位置</string>
+    <string name="plan_supply_position_fmt">位置（%1$s）</string>
     <string name="plan_supply_type">补给类型</string>
     <string name="plan_supply_seconds">消耗时间（秒）</string>
     <string name="plan_supply_note">备注（可选）</string>
     <string name="plan_supply_save">保存</string>
     <string name="plan_supply_delete_confirm">删除这个补给点？</string>
-    <string name="plan_supply_invalid_position">位置需在 0–%1$s km 之间</string>
+    <string name="plan_supply_invalid_position_fmt">位置需在 0–%1$s %2$s 之间</string>
     <string name="plan_supply_invalid_seconds">耗时需为 0–3600 秒</string>
     <string name="plan_supply_invalid_type">请选择补给类型</string>
-    <string name="plan_supply_row_title">%1$s km · %2$s</string>
+    <string name="plan_supply_row_title">%1$s · %2$s</string>
     <string name="plan_supply_row_detail">耗时 %1$d 秒</string>
     <string name="plan_supply_row_note_suffix"> · %1$s</string>
     <string name="plan_saved_history">已保存到历史</string>
@@ -87,9 +91,9 @@
     <string name="plan_baseline_detail">基准 %1$s/km · 计划 %2$s</string>
     <string name="plan_avg_value">%1$s/km</string>
     <string name="plan_invalid_pace">配速需在 1:00–20:59 之间</string>
-    <string name="plan_uniform_subtitle">当前线性基准 %1$s/km</string>
+    <string name="plan_uniform_subtitle">当前线性基准 %1$s/%2$s</string>
     <string name="plan_segments_title">每公里配速</string>
-    <string name="plan_segments_subtitle">基准 %1$s/km · 已调整 %2$d 段</string>
+    <string name="plan_segments_subtitle">基准 %1$s/%2$s · 已调整 %3$d 段</string>
     <string name="history_plan_supply_detail">%1$d 秒%2$s</string>
 
     <string name="calc_a_title">按配速算完赛时间</string>
@@ -171,17 +175,17 @@
     <string name="cd_add_supply">添加补给点</string>
     <string name="cd_edit">编辑</string>
     <string name="cd_delete">删除</string>
+    <string name="cd_distance_presets">选择常用距离</string>
 
     <string-array name="distance_presets">
-        <item>1 km</item>
-        <item>3 km</item>
-        <item>5 km</item>
-        <item>10 km</item>
-        <item>15 km</item>
-        <item>半程马拉松 21.0975 km</item>
-        <item>30 km</item>
-        <item>全程马拉松 42.195 km</item>
-        <item>自定义</item>
+        <item>1</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>21.0975</item>
+        <item>30</item>
+        <item>42.195</item>
     </string-array>
 
     <string-array name="distance_units">

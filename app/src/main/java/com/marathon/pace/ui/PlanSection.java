@@ -1,6 +1,8 @@
 package com.marathon.pace.ui;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.style.ForegroundColorSpan;
@@ -28,8 +30,7 @@ import org.json.JSONObject;
 /** The race plan tab: distance/target, chart, totals, supplies, per-km editing. */
 public class PlanSection {
 
-    private static final double[] PRESET_DISTANCES = {1, 3, 5, 10, 15, 21.0975, 30, 42.195};
-    private static final int CUSTOM_INDEX = 8;
+    private static final double DEFAULT_DISTANCE_KM = 42.195;
     private static final int DEFAULT_TARGET_SEC = 3 * 3600 + 30 * 60;
 
     private final Activity activity;
@@ -37,10 +38,9 @@ public class PlanSection {
     private final SectionHost host;
     private final View root;
 
-    private Spinner distanceSpinner;
-    private View customDistanceRow;
-    private EditText customDistanceInput;
-    private Spinner customUnitSpinner;
+    private EditText distanceInput;
+    private TextView distancePresetButton;
+    private Spinner distanceUnitSpinner;
     private WheelTimeInput targetTimeWheel;
     private Button generateButton;
     private Button adjustButton;
@@ -72,10 +72,9 @@ public class PlanSection {
     }
 
     private void bind() {
-        distanceSpinner = root.findViewById(R.id.distance_spinner);
-        customDistanceRow = root.findViewById(R.id.custom_distance_row);
-        customDistanceInput = root.findViewById(R.id.custom_distance);
-        customUnitSpinner = root.findViewById(R.id.custom_distance_unit);
+        distanceInput = root.findViewById(R.id.distance_input);
+        distancePresetButton = root.findViewById(R.id.distance_preset_button);
+        distanceUnitSpinner = root.findViewById(R.id.distance_unit);
         targetTimeWheel = root.findViewById(R.id.target_time_wheel);
         generateButton = root.findViewById(R.id.generate_button);
         adjustButton = root.findViewById(R.id.adjust_button);
@@ -95,36 +94,26 @@ public class PlanSection {
         supplyContainer = root.findViewById(R.id.supply_container);
         bottomBar = root.findViewById(R.id.plan_bottom_bar);
 
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(activity,
-                R.array.distance_presets, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        distanceSpinner.setAdapter(adapter);
-        distanceSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                updateCustomVisibility();
-                customDistanceInput.setError(null);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-                updateCustomVisibility();
-            }
-        });
-
         ArrayAdapter<CharSequence> unitAdapter = ArrayAdapter.createFromResource(activity,
                 R.array.distance_units, android.R.layout.simple_spinner_item);
         unitAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        customUnitSpinner.setAdapter(unitAdapter);
-        customUnitSpinner.setSelection(0);
-        customUnitSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        distanceUnitSpinner.setAdapter(unitAdapter);
+        distanceUnitSpinner.setSelection(DistanceUnit.KM.ordinal());
+        distanceUnitSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                customDistanceInput.setError(null);
+                distanceInput.setError(null);
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+
+        distancePresetButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showPresetPicker();
             }
         });
 
@@ -166,7 +155,7 @@ public class PlanSection {
             resetAll();
             return;
         }
-        setDistanceSelection(plan.distanceKm);
+        setDistanceInput(plan.distanceKm, plan.distanceUnit);
         targetTimeWheel.setSeconds(plan.targetSec);
         refreshAll();
     }
@@ -174,11 +163,9 @@ public class PlanSection {
     public void resetAll() {
         plan = null;
         store.clearPlan();
-        distanceSpinner.setSelection(7);
-        customUnitSpinner.setSelection(0);
-        customDistanceInput.setText("");
-        customDistanceInput.setError(null);
-        customDistanceRow.setVisibility(View.GONE);
+        distanceUnitSpinner.setSelection(DistanceUnit.KM.ordinal());
+        distanceInput.setText(UnitText.fromKm(DistanceUnit.KM, DEFAULT_DISTANCE_KM));
+        distanceInput.setError(null);
         targetTimeWheel.setSeconds(DEFAULT_TARGET_SEC);
         targetTimeWheel.clearError();
         chart.setPlan(null);
@@ -195,82 +182,70 @@ public class PlanSection {
         }
     }
 
-    private void updateCustomVisibility() {
-        boolean custom = distanceSpinner.getSelectedItemPosition() == CUSTOM_INDEX;
-        customDistanceRow.setVisibility(custom ? View.VISIBLE : View.GONE);
-    }
-
-    private void setDistanceSelection(double distance) {
-        for (int i = 0; i < PRESET_DISTANCES.length; i++) {
-            if (Math.abs(PRESET_DISTANCES[i] - distance) < 1e-6) {
-                distanceSpinner.setSelection(i);
-                return;
-            }
+    private DistanceUnit currentDistanceUnit() {
+        int index = distanceUnitSpinner.getSelectedItemPosition();
+        DistanceUnit[] units = DistanceUnit.values();
+        if (index < 0 || index >= units.length) {
+            index = 0;
         }
-        distanceSpinner.setSelection(CUSTOM_INDEX);
-        customUnitSpinner.setSelection(0);
-        customDistanceInput.setText(PaceUtils.formatKm(distance));
-        customDistanceInput.setError(null);
+        return units[index];
     }
 
-    private String formatUnitValue(int unitIndex, double value) {
-        if (DistanceUnit.values()[unitIndex] == DistanceUnit.METER) {
-            return String.valueOf(Math.round(value));
-        }
-        return PaceUtils.formatKm(value);
+    private void setDistanceInput(double km, DistanceUnit unit) {
+        distanceUnitSpinner.setSelection(unit.ordinal());
+        distanceInput.setText(UnitText.fromKm(unit, km));
+        distanceInput.setSelection(distanceInput.getText().length());
+        distanceInput.setError(null);
     }
 
-    private String unitLabel(int unitIndex) {
-        String[] labels = activity.getResources().getStringArray(R.array.distance_units);
-        return labels[Math.max(0, Math.min(unitIndex, labels.length - 1))];
+    private void showPresetPicker() {
+        UiUtils.hideKeyboard(activity);
+        final DistanceUnit unit = currentDistanceUnit();
+        final String[] presets = activity.getResources().getStringArray(R.array.distance_presets);
+        new AlertDialog.Builder(activity)
+                .setTitle(activity.getString(R.string.plan_distance_presets_title,
+                        UnitText.label(activity, unit)))
+                .setItems(presets, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        distanceInput.setText(presets[which]);
+                        distanceInput.setSelection(distanceInput.getText().length());
+                        distanceInput.setError(null);
+                    }
+                })
+                .setNegativeButton(R.string.plan_cancel, null)
+                .show();
     }
 
-    private String distanceRangeError(int unitIndex) {
-        DistanceUnit unit = DistanceUnit.values()[unitIndex];
+    private String distanceRangeError(DistanceUnit unit) {
         return activity.getString(R.string.plan_invalid_distance_range,
-                formatUnitValue(unitIndex, unit.minValue()),
-                formatUnitValue(unitIndex, unit.maxValue()),
-                unitLabel(unitIndex));
+                UnitText.value(unit, unit.minValue()),
+                UnitText.value(unit, unit.maxValue()),
+                UnitText.label(activity, unit));
     }
 
     private void generatePlan() {
-        int position = distanceSpinner.getSelectedItemPosition();
-        if (position < 0) {
-            position = 7;
+        final DistanceUnit unit = currentDistanceUnit();
+        String raw = distanceInput.getText().toString().trim();
+        double value;
+        try {
+            value = Double.parseDouble(raw);
+        } catch (NumberFormatException e) {
+            distanceInput.setError(distanceRangeError(unit));
+            return;
         }
-        final double distance;
-        if (position == CUSTOM_INDEX) {
-            int unitIndex = Math.max(0, customUnitSpinner.getSelectedItemPosition());
-            DistanceUnit unit = DistanceUnit.values()[unitIndex];
-            String raw = customDistanceInput.getText().toString().trim();
-            double value;
-            try {
-                value = Double.parseDouble(raw);
-            } catch (NumberFormatException e) {
-                customDistanceInput.setError(distanceRangeError(unitIndex));
-                return;
-            }
-            double km = unit.toKm(value);
-            km = Math.round(km * 10000.0) / 10000.0;
-            if (Double.isNaN(km) || Double.isInfinite(km)) {
-                customDistanceInput.setError(distanceRangeError(unitIndex));
-                return;
-            }
-            // Unit displays round to four decimals; clamp values within 0.1 m of a bound.
-            if (km < DistanceUnit.MIN_KM && km >= DistanceUnit.MIN_KM - 1e-4) {
-                km = DistanceUnit.MIN_KM;
-            } else if (km > DistanceUnit.MAX_KM && km <= DistanceUnit.MAX_KM + 1e-4) {
-                km = DistanceUnit.MAX_KM;
-            }
-            if (km < DistanceUnit.MIN_KM || km > DistanceUnit.MAX_KM) {
-                customDistanceInput.setError(distanceRangeError(unitIndex));
-                return;
-            }
-            distance = km;
-            customDistanceInput.setError(null);
-        } else {
-            distance = PRESET_DISTANCES[position];
+        if (Double.isNaN(value) || Double.isInfinite(value)) {
+            distanceInput.setError(distanceRangeError(unit));
+            return;
         }
+        double km = DistanceUnit.roundKm(unit.toKm(value));
+        km = DistanceUnit.clampKm(km, DistanceUnit.MIN_KM, DistanceUnit.MAX_KM);
+        if (km < DistanceUnit.MIN_KM || km > DistanceUnit.MAX_KM) {
+            distanceInput.setError(distanceRangeError(unit));
+            return;
+        }
+        final double distance = km;
+        distanceInput.setError(null);
 
         final int target;
         try {
@@ -286,20 +261,29 @@ public class PlanSection {
                     R.string.plan_regenerate_positive, new Runnable() {
                         @Override
                         public void run() {
-                            doGenerate(distance, target);
+                            doGenerate(distance, target, unit);
                         }
                     });
             return;
         }
-        doGenerate(distance, target);
+        doGenerate(distance, target, unit);
     }
 
-    private void doGenerate(double distance, int target) {
-        RacePlan next = RacePlan.generate(distance, target);
+    private void doGenerate(double distance, int target, DistanceUnit unit) {
+        RacePlan next = RacePlan.generate(distance, target, unit);
         if (plan != null) {
             next.supplies.addAll(plan.supplies);
             int removed = next.removeOutOfRangeSupplies();
             next.sortSupplies();
+            if (!next.supplies.isEmpty()) {
+                if (unit == DistanceUnit.METER) {
+                    next.supplyUnit = DistanceUnit.METER;
+                } else if (plan.supplyUnit == DistanceUnit.METER) {
+                    next.supplyUnit = unit;
+                } else {
+                    next.supplyUnit = plan.supplyUnit;
+                }
+            }
             if (removed > 0) {
                 UiUtils.toast(activity, activity.getString(R.string.plan_supplies_removed, removed));
             }
@@ -316,7 +300,6 @@ public class PlanSection {
         if (plan == null) {
             return;
         }
-        updateCustomVisibility();
         chart.setPlan(plan);
         summaryCard.setVisibility(View.VISIBLE);
         bottomBar.setVisibility(View.VISIBLE);
@@ -362,7 +345,7 @@ public class PlanSection {
 
             int typeIndex = Math.max(0, Math.min(supply.typeIndex, types.length - 1));
             title.setText(activity.getString(R.string.plan_supply_row_title,
-                    PaceUtils.formatKm(supply.km), types[typeIndex]));
+                    UnitText.distance(activity, supply.km, plan.supplyUnit), types[typeIndex]));
             String detail = activity.getString(R.string.plan_supply_row_detail, supply.seconds);
             if (!supply.note.isEmpty()) {
                 detail += activity.getString(R.string.plan_supply_row_note_suffix, supply.note);
@@ -407,8 +390,8 @@ public class PlanSection {
             builder.append("●");
             builder.setSpan(new ForegroundColorSpan(SupplyPalette.colorFor(typeIndex)),
                     start, builder.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            builder.append(" ").append(PaceUtils.formatKm(supply.km)).append("km ")
-                    .append(types[typeIndex]);
+            builder.append(" ").append(UnitText.distance(activity, supply.km, plan.supplyUnit))
+                    .append(" ").append(types[typeIndex]);
             if (supply.seconds > 0) {
                 builder.append(" ").append(String.valueOf(supply.seconds)).append("s");
             }
