@@ -66,6 +66,47 @@ public class PaceUtilsTest {
     }
 
     @Test
+    public void combinesWheelTime() {
+        assertEquals(60, PaceUtils.combineTimeSeconds(0, 1, 0));
+        assertEquals(12600, PaceUtils.combineTimeSeconds(3, 30, 0));
+        assertEquals(39599, PaceUtils.combineTimeSeconds(10, 59, 59));
+
+        assertInvalidWheelTime(0, 0, 59);
+        assertInvalidWheelTime(11, 0, 0);
+        assertInvalidWheelTime(3, 60, 0);
+        assertInvalidWheelTime(3, 30, 60);
+    }
+
+    @Test
+    public void combinesWheelPace() {
+        assertEquals(60, PaceUtils.combinePaceSeconds(1, 0));
+        assertEquals(220, PaceUtils.combinePaceSeconds(3, 40));
+        assertEquals(1259, PaceUtils.combinePaceSeconds(20, 59));
+
+        assertInvalidWheelPace(0, 59);
+        assertInvalidWheelPace(21, 0);
+        assertInvalidWheelPace(3, 60);
+    }
+
+    private static void assertInvalidWheelTime(int hours, int minutes, int seconds) {
+        try {
+            PaceUtils.combineTimeSeconds(hours, minutes, seconds);
+            fail("expected invalid wheel time: " + hours + ":" + minutes + ":" + seconds);
+        } catch (IllegalArgumentException expected) {
+            // expected
+        }
+    }
+
+    private static void assertInvalidWheelPace(int minutes, int seconds) {
+        try {
+            PaceUtils.combinePaceSeconds(minutes, seconds);
+            fail("expected invalid wheel pace: " + minutes + ":" + seconds);
+        } catch (IllegalArgumentException expected) {
+            // expected
+        }
+    }
+
+    @Test
     public void formatsPaceAndTime() {
         assertEquals("3:40", PaceUtils.formatPace(220));
         assertEquals("4:59", PaceUtils.formatPace(298.6));

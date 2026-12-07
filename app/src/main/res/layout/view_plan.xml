@@ -59,16 +59,50 @@
                         android:layout_gravity="end" />
                 </FrameLayout>
 
-                <EditText
-                    android:id="@+id/custom_distance"
-                    style="@style/Input"
+                <LinearLayout
+                    android:id="@+id/custom_distance_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:hint="@string/plan_custom_distance_hint"
-                    android:inputType="numberDecimal"
-                    android:maxLength="8"
-                    android:visibility="gone" />
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <EditText
+                        android:id="@+id/custom_distance"
+                        style="@style/Input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/plan_custom_distance_hint"
+                        android:inputType="numberDecimal"
+                        android:maxLength="10" />
+
+                    <FrameLayout
+                        android:layout_width="96dp"
+                        android:layout_height="@dimen/input_height"
+                        android:layout_marginLeft="8dp"
+                        android:background="@drawable/bg_input">
+
+                        <Spinner
+                            android:id="@+id/custom_distance_unit"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@android:color/transparent"
+                            android:paddingLeft="10dp"
+                            android:paddingRight="26dp"
+                            android:spinnerMode="dialog" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="end"
+                            android:gravity="center"
+                            android:paddingRight="10dp"
+                            android:text="▾"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="14sp" />
+                    </FrameLayout>
+                </LinearLayout>
 
                 <TextView
                     style="@style/SectionLabel"
@@ -77,15 +111,11 @@
                     android:layout_marginTop="14dp"
                     android:text="@string/plan_target_title" />
 
-                <EditText
-                    android:id="@+id/target_time"
-                    style="@style/Input"
+                <com.marathon.pace.ui.WheelTimeInput
+                    android:id="@+id/target_time_wheel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:digits="0123456789:"
-                    android:hint="@string/plan_target_hint"
-                    android:inputType="text" />
+                    android:layout_marginTop="6dp" />
 
                 <Button
                     android:id="@+id/generate_button"

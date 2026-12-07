@@ -6,8 +6,6 @@ import android.app.Dialog;
 import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
@@ -91,30 +89,18 @@ public final class Dialogs {
         final Dialog dialog = baseDialog(activity, R.layout.dialog_pace);
         TextView titleView = dialog.findViewById(R.id.pace_title);
         TextView subtitleView = dialog.findViewById(R.id.pace_subtitle);
-        final EditText input = dialog.findViewById(R.id.pace_input);
+        final WheelPaceInput wheel = dialog.findViewById(R.id.pace_wheel);
         titleView.setText(title);
         subtitleView.setText(subtitle);
 
         final double[] exactPace = {initialPaceSec};
         final boolean[] userEdited = {false};
-        final boolean[] programmatic = {false};
 
-        input.setText(PaceUtils.formatPace(initialPaceSec));
-        input.setSelection(input.getText().length());
-        input.addTextChangedListener(new TextWatcher() {
+        wheel.setPaceSeconds((int) Math.round(initialPaceSec));
+        wheel.setOnChangedListener(new Runnable() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (!programmatic[0]) {
-                    userEdited[0] = true;
-                }
+            public void run() {
+                userEdited[0] = true;
             }
         });
 
@@ -129,15 +115,15 @@ public final class Dialogs {
                     double current = exactPace[0];
                     if (userEdited[0]) {
                         try {
-                            current = PaceUtils.parsePaceSeconds(input.getText().toString());
+                            current = wheel.getPaceSeconds();
                         } catch (IllegalArgumentException ignored) {
                             current = exactPace[0];
                         }
                     }
                     double next = Math.max(PaceUtils.MIN_PACE_SEC,
-                            Math.min(PaceUtils.MAX_PACE_SEC, current + delta));
+                            Math.min(PaceUtils.WHEEL_MAX_PACE_SEC, current + delta));
                     exactPace[0] = next;
-                    setPaceText(input, PaceUtils.formatPace(next), programmatic);
+                    wheel.setPaceSeconds((int) Math.round(next));
                     userEdited[0] = false;
                 }
             });
@@ -147,7 +133,7 @@ public final class Dialogs {
             @Override
             public void onClick(View v) {
                 exactPace[0] = baselinePaceSec;
-                setPaceText(input, PaceUtils.formatPace(baselinePaceSec), programmatic);
+                wheel.setPaceSeconds((int) Math.round(baselinePaceSec));
                 userEdited[0] = false;
             }
         });
@@ -163,9 +149,9 @@ public final class Dialogs {
                 double pace;
                 if (userEdited[0]) {
                     try {
-                        pace = PaceUtils.parsePaceSeconds(input.getText().toString());
+                        pace = wheel.getPaceSeconds();
                     } catch (IllegalArgumentException e) {
-                        input.setError(activity.getString(R.string.plan_invalid_pace));
+                        wheel.setError(activity.getString(R.string.plan_invalid_pace));
                         return;
                     }
                 } else {
@@ -177,13 +163,6 @@ public final class Dialogs {
         });
 
         showSized(dialog, 0.92f, 0f);
-    }
-
-    private static void setPaceText(EditText input, String text, boolean[] programmatic) {
-        programmatic[0] = true;
-        input.setText(text);
-        input.setSelection(input.getText().length());
-        programmatic[0] = false;
     }
 
     // ------------------------------------------------------- segment list

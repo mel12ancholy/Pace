@@ -7,9 +7,14 @@
     <string name="tab_history">历史</string>
 
     <string name="plan_distance_title">比赛距离</string>
-    <string name="plan_custom_distance_hint">自定义距离（1–42.195 km）</string>
+    <string name="plan_custom_distance_hint">自定义距离</string>
     <string name="plan_target_title">计划完赛时间</string>
-    <string name="plan_target_hint">3:30 或 3:30:00</string>
+    <string name="unit_hour">时</string>
+    <string name="unit_minute">分</string>
+    <string name="unit_second">秒</string>
+    <string name="cd_wheel_hours">小时滚轮</string>
+    <string name="cd_wheel_minutes">分钟滚轮</string>
+    <string name="cd_wheel_seconds">秒滚轮</string>
     <string name="plan_generate">生成线性配速图</string>
     <string name="plan_chart_title">配速图</string>
     <string name="plan_chart_hint">点击柱子微调该公里配速</string>
@@ -30,8 +35,8 @@
     <string name="plan_calculate">计算最终成绩</string>
     <string name="plan_not_generated">尚未生成</string>
     <string name="plan_need_generate">请先输入距离和计划时间并生成配速图</string>
-    <string name="plan_invalid_distance">距离需在 1–42.195 km 之间</string>
-    <string name="plan_invalid_time">时间格式应为 3:30 或 3:30:00</string>
+    <string name="plan_invalid_distance_range">距离需在 %1$s–%2$s %3$s 之间</string>
+    <string name="plan_invalid_time">计划完赛时间至少为 1 分钟</string>
     <string name="plan_regenerate_title">重新生成配速图？</string>
     <string name="plan_regenerate_message">将清除当前所有每公里配速调整。范围内的补给点会保留。</string>
     <string name="plan_regenerate_positive">重新生成</string>
@@ -46,7 +51,6 @@
     <string name="plan_apply">应用</string>
     <string name="plan_pace_title">调整配速</string>
     <string name="plan_pace_subtitle">第 %1$d 段 · %2$s km · 基准 %3$s/km</string>
-    <string name="plan_pace_hint">分:秒，如 4:35</string>
     <string name="plan_restore_linear">恢复线性</string>
     <string name="plan_quick_minus_10">-10s</string>
     <string name="plan_quick_minus_5">-5s</string>
@@ -82,7 +86,7 @@
     <string name="plan_baseline_line">基准 %1$s/km</string>
     <string name="plan_baseline_detail">基准 %1$s/km · 计划 %2$s</string>
     <string name="plan_avg_value">%1$s/km</string>
-    <string name="plan_invalid_pace">配速格式应为 分:秒，如 4:35</string>
+    <string name="plan_invalid_pace">配速需在 1:00–20:59 之间</string>
     <string name="plan_uniform_subtitle">当前线性基准 %1$s/km</string>
     <string name="plan_segments_title">每公里配速</string>
     <string name="plan_segments_subtitle">基准 %1$s/km · 已调整 %2$d 段</string>
@@ -103,11 +107,11 @@
     <string name="calc_result_distance">可跑距离 %1$s km</string>
     <string name="calc_result_time_note">按配速 %1$s/km × %2$s km 计算，向上取整</string>
     <string name="calc_result_distance_note">按配速 %1$s/km 跑 %2$s 计算</string>
-    <string name="calc_invalid_pace">配速格式应为 分:秒，如 3:40</string>
+    <string name="calc_invalid_pace">配速需在 1:00–20:59 之间</string>
     <string name="calc_invalid_distance">请输入大于 0 的距离</string>
-    <string name="calc_invalid_time">时间格式应为 3:30 或 3:30:00</string>
+    <string name="calc_invalid_time">时间至少为 1 分钟</string>
     <string name="calc_saved">已保存到历史</string>
-    <string name="calc_footer">单位固定为公里和分:秒；时间支持 H:MM 或 H:MM:SS。</string>
+    <string name="calc_footer">距离单位为公里；配速与时间使用滚轮选择。</string>
 
     <string name="history_title">历史记录</string>
     <string name="history_empty">还没有计算记录\n生成方案或使用计算器后会自动保存在这里</string>
@@ -178,6 +182,12 @@
         <item>30 km</item>
         <item>全程马拉松 42.195 km</item>
         <item>自定义</item>
+    </string-array>
+
+    <string-array name="distance_units">
+        <item>km</item>
+        <item>m</item>
+        <item>英里</item>
     </string-array>
 
     <string-array name="supply_types">

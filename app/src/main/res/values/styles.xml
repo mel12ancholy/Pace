@@ -75,6 +75,8 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingLeft">16dp</item>
         <item name="android:paddingRight">16dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
     <style name="SecondaryButton">
@@ -87,6 +89,8 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingLeft">12dp</item>
         <item name="android:paddingRight">12dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
     <style name="DangerButton">
@@ -99,6 +103,26 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingLeft">12dp</item>
         <item name="android:paddingRight">12dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="WheelPickerTheme">
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:colorControlNormal">@color/divider</item>
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:textAppearanceMedium">@style/WheelPickerText</item>
+    </style>
+
+    <style name="WheelPickerText" parent="@android:style/TextAppearance.Material.Medium">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+
+    <style name="WheelUnitLabel">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">13sp</item>
     </style>
 
     <style name="TextButton">

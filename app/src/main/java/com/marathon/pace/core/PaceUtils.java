@@ -11,6 +11,15 @@ public final class PaceUtils {
     public static final int MIN_PACE_SEC = 60;
     public static final int MAX_PACE_SEC = 3600;
     public static final int MAX_TIME_SEC = 24 * 3600;
+    public static final int MIN_TIME_SEC = 60;
+
+    public static final int WHEEL_MAX_HOURS = 10;
+    public static final int WHEEL_MAX_PACE_MINUTES = 20;
+    public static final int WHEEL_MAX_MINUTES = 59;
+    public static final int WHEEL_MAX_SECONDS = 59;
+    public static final int WHEEL_MAX_TIME_SEC = WHEEL_MAX_HOURS * 3600
+            + WHEEL_MAX_MINUTES * 60 + WHEEL_MAX_SECONDS;
+    public static final int WHEEL_MAX_PACE_SEC = WHEEL_MAX_PACE_MINUTES * 60 + WHEEL_MAX_SECONDS;
 
     private PaceUtils() {
     }
@@ -87,6 +96,39 @@ public final class PaceUtils {
         }
         if (total < 60 || total > MAX_TIME_SEC) {
             throw new IllegalArgumentException("time_range");
+        }
+        return total;
+    }
+
+    /**
+     * Combines wheel values into a finish time. Hours are limited to 0-10 and the total
+     * must be at least one minute. Throws IllegalArgumentException("time_format"/"time_range").
+     */
+    public static int combineTimeSeconds(int hours, int minutes, int seconds) {
+        if (hours < 0 || hours > WHEEL_MAX_HOURS
+                || minutes < 0 || minutes > WHEEL_MAX_MINUTES
+                || seconds < 0 || seconds > WHEEL_MAX_SECONDS) {
+            throw new IllegalArgumentException("time_format");
+        }
+        int total = hours * 3600 + minutes * 60 + seconds;
+        if (total < MIN_TIME_SEC) {
+            throw new IllegalArgumentException("time_range");
+        }
+        return total;
+    }
+
+    /**
+     * Combines wheel values into a pace. Minutes are limited to 0-20 and the total must be
+     * between 1:00 and 20:59. Throws IllegalArgumentException("pace_format"/"pace_range").
+     */
+    public static int combinePaceSeconds(int minutes, int seconds) {
+        if (minutes < 0 || minutes > WHEEL_MAX_PACE_MINUTES
+                || seconds < 0 || seconds > WHEEL_MAX_SECONDS) {
+            throw new IllegalArgumentException("pace_format");
+        }
+        int total = minutes * 60 + seconds;
+        if (total < MIN_PACE_SEC) {
+            throw new IllegalArgumentException("pace_range");
         }
         return total;
     }

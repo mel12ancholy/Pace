@@ -19,15 +19,18 @@ import org.json.JSONObject;
 /** The quick calculator tab. */
 public class CalcSection {
 
+    private static final int DEFAULT_PACE_SEC = 4 * 60;
+    private static final int DEFAULT_TIME_SEC = 3 * 3600 + 30 * 60;
+
     private final Activity activity;
     private final AppStore store;
     private final SectionHost host;
     private final View root;
 
-    private EditText paceA;
+    private WheelPaceInput paceAWheel;
     private EditText distanceA;
-    private EditText paceB;
-    private EditText timeB;
+    private WheelPaceInput paceBWheel;
+    private WheelTimeInput timeBWheel;
     private LinearLayout resultBoxA;
     private LinearLayout resultBoxB;
     private TextView resultA;
@@ -44,16 +47,20 @@ public class CalcSection {
     }
 
     private void bind() {
-        paceA = root.findViewById(R.id.calc_a_pace);
+        paceAWheel = root.findViewById(R.id.calc_a_pace_wheel);
         distanceA = root.findViewById(R.id.calc_a_distance);
-        paceB = root.findViewById(R.id.calc_b_pace);
-        timeB = root.findViewById(R.id.calc_b_time);
+        paceBWheel = root.findViewById(R.id.calc_b_pace_wheel);
+        timeBWheel = root.findViewById(R.id.calc_b_time_wheel);
         resultBoxA = root.findViewById(R.id.calc_a_result_box);
         resultBoxB = root.findViewById(R.id.calc_b_result_box);
         resultA = root.findViewById(R.id.calc_a_result);
         noteA = root.findViewById(R.id.calc_a_note);
         resultB = root.findViewById(R.id.calc_b_result);
         noteB = root.findViewById(R.id.calc_b_note);
+
+        paceAWheel.setPaceSeconds(DEFAULT_PACE_SEC);
+        paceBWheel.setPaceSeconds(DEFAULT_PACE_SEC);
+        timeBWheel.setSeconds(DEFAULT_TIME_SEC);
 
         Button buttonA = root.findViewById(R.id.calc_a_button);
         Button buttonB = root.findViewById(R.id.calc_b_button);
@@ -74,9 +81,9 @@ public class CalcSection {
     private void calculateA() {
         int pace;
         try {
-            pace = PaceUtils.parsePaceSeconds(paceA.getText().toString());
+            pace = paceAWheel.getPaceSeconds();
         } catch (IllegalArgumentException e) {
-            paceA.setError(activity.getString(R.string.calc_invalid_pace));
+            paceAWheel.setError(activity.getString(R.string.calc_invalid_pace));
             return;
         }
         double distance;
@@ -86,11 +93,11 @@ public class CalcSection {
             distanceA.setError(activity.getString(R.string.calc_invalid_distance));
             return;
         }
-        if (distance <= 0 || distance > 1000) {
+        if (Double.isNaN(distance) || Double.isInfinite(distance) || distance <= 0 || distance > 1000) {
             distanceA.setError(activity.getString(R.string.calc_invalid_distance));
             return;
         }
-        paceA.setError(null);
+        paceAWheel.clearError();
         distanceA.setError(null);
 
         int finishSec = PaceCalculator.finishTimeSeconds(pace, distance);
@@ -119,20 +126,20 @@ public class CalcSection {
     private void calculateB() {
         int pace;
         try {
-            pace = PaceUtils.parsePaceSeconds(paceB.getText().toString());
+            pace = paceBWheel.getPaceSeconds();
         } catch (IllegalArgumentException e) {
-            paceB.setError(activity.getString(R.string.calc_invalid_pace));
+            paceBWheel.setError(activity.getString(R.string.calc_invalid_pace));
             return;
         }
         int timeSec;
         try {
-            timeSec = PaceUtils.parseTimeSeconds(timeB.getText().toString());
+            timeSec = timeBWheel.getSeconds();
         } catch (IllegalArgumentException e) {
-            timeB.setError(activity.getString(R.string.calc_invalid_time));
+            timeBWheel.setError(activity.getString(R.string.calc_invalid_time));
             return;
         }
-        paceB.setError(null);
-        timeB.setError(null);
+        paceBWheel.clearError();
+        timeBWheel.clearError();
 
         double distance = PaceCalculator.distanceKm(pace, timeSec);
         resultBoxB.setVisibility(View.VISIBLE);
@@ -158,14 +165,11 @@ public class CalcSection {
     }
 
     public void resetAll() {
-        paceA.setText("");
         distanceA.setText("");
-        paceB.setText("");
-        timeB.setText("");
-        paceA.setError(null);
         distanceA.setError(null);
-        paceB.setError(null);
-        timeB.setError(null);
+        paceAWheel.setPaceSeconds(DEFAULT_PACE_SEC);
+        paceBWheel.setPaceSeconds(DEFAULT_PACE_SEC);
+        timeBWheel.setSeconds(DEFAULT_TIME_SEC);
         resultBoxA.setVisibility(View.GONE);
         resultBoxB.setVisibility(View.GONE);
     }
